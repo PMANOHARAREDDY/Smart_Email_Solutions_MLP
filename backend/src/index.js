@@ -3,12 +3,11 @@ const cors = require('cors');
 require('dotenv').config();
 const connectDB = require('./db');
 
-
-
 const { sendEmail, fetchEmails, syncEmails } = require('./services/emailService');
 
-
-
+// Import AI service routes
+const emailRoutes = require('./routes/emails');
+const calendarRoutes = require('./routes/calendar');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -33,8 +32,7 @@ app.get('/test/email/send', async (req, res) => {
 
 app.get('/test/email/fetch', async (req, res) => {
   try {
-    const emails = await fetchEmails(['ALL']); // Fetching all just for test, limit in prod
-    // Limit to last 5 for sanity
+    const emails = await fetchEmails(['ALL']);
     res.json(emails.slice(0, 5));
   } catch (error) {
     res.status(500).send({ error: error.message });
@@ -50,7 +48,9 @@ app.get('/test/email/sync', async (req, res) => {
   }
 });
 
-
+// API Routes
+app.use('/api/emails', emailRoutes);
+app.use('/api/calendar', calendarRoutes);
 
 app.listen(PORT, async () => {
   await connectDB();
