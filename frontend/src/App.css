@@ -1,10 +1,25 @@
+/* App-specific styles */
+
 #root {
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
 }
 
+.app-wrapper {
+  padding: var(--spacing-lg);
+}
+
+.app-header h1 {
+  margin-bottom: var(--spacing-lg);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+/* Legacy Vite demo styles - can be removed if not used */
 .logo {
   height: 6em;
   padding: 1.5em;
@@ -35,8 +50,14 @@
 
 .card {
   padding: 2em;
+  margin: 2em auto;
+  max-width: 800px;
 }
 
 .read-the-docs {
-  color: #888;
+  color: var(--text-secondary);
+  max-width: 44rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  margin: 2em auto 0;
 }

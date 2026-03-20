@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getEmails, processEmail, extractTasks, suggestMeetingTimes } from '../api';
+import '../styles.css';
 
 const Inbox = () => {
     const [emails, setEmails] = useState([]);
@@ -30,7 +31,6 @@ const Inbox = () => {
         try {
             const result = await processEmail(email);
             setProcessingResult(result);
-            // Refresh emails
             loadEmails();
             return result;
         } catch (error) {
@@ -60,9 +60,9 @@ const Inbox = () => {
 
     const getUrgencyColor = (level) => {
         switch (level) {
-            case 'high': return '#ff4444';
-            case 'medium': return '#ffaa00';
-            default: return '#4caf50';
+            case 'high': return 'var(--danger)';
+            case 'medium': return 'var(--warning)';
+            default: return 'var(--success)';
         }
     };
 
@@ -84,16 +84,16 @@ const Inbox = () => {
     };
 
     return (
-        <div style={{ display: 'flex', height: '100vh' }}>
+        <div className="main-layout">
             {/* Email List */}
-            <div style={{ width: '40%', borderRight: '1px solid #ccc', overflow: 'auto' }}>
-                <div style={{ padding: '20px', borderBottom: '1px solid #ccc' }}>
+            <div className="sidebar">
+                <div className="panel">
                     <h2>Inbox</h2>
-                    <div style={{ marginBottom: '10px' }}>
+                    <div className="form-group mb-md flex gap-sm">
                         <select 
                             value={filter.category} 
                             onChange={(e) => setFilter({...filter, category: e.target.value})}
-                            style={{ marginRight: '10px', padding: '5px' }}
+                            className="flex"
                         >
                             <option value="">All Categories</option>
                             <option value="Meeting Request">Meeting Request</option>
@@ -105,7 +105,6 @@ const Inbox = () => {
                         <select 
                             value={filter.sentiment} 
                             onChange={(e) => setFilter({...filter, sentiment: e.target.value})}
-                            style={{ padding: '5px' }}
                         >
                             <option value="">All Sentiments</option>
                             <option value="positive">Positive</option>
@@ -113,63 +112,65 @@ const Inbox = () => {
                             <option value="negative">Negative</option>
                         </select>
                     </div>
-                    <button onClick={loadEmails}>Refresh</button>
+                    <button className="btn btn-primary" onClick={loadEmails}>
+                        Refresh
+                    </button>
                 </div>
 
                 {loading ? (
-                    <div style={{ padding: '20px' }}>Loading...</div>
+                    <div className="panel text-center">Loading...</div>
                 ) : (
-                    <div>
-                        {emails.length === 0 ? (
-                            <div style={{ padding: '20px' }}>No emails found</div>
-                        ) : (
-                            emails.map((email) => (
-                                <div 
-                                    key={email._id}
-                                    onClick={() => setSelectedEmail(email)}
-                                    style={{
-                                        padding: '15px',
-                                        borderBottom: '1px solid #eee',
-                                        cursor: 'pointer',
-                                        background: selectedEmail?._id === email._id ? '#f0f0f0' : 'white',
-                                        borderLeft: email.urgency?.level ? `4px solid ${getUrgencyColor(email.urgency.level)}` : 'none'
-                                    }}
-                                >
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <span style={{ fontWeight: 'bold' }}>
-                                            {getSenderTypeIcon(email.sender?.type)} {email.from?.split('<')[0].trim()}
-                                        </span>
-                                        {email.sentiment && (
-                                            <span>{getSentimentIcon(email.sentiment.sentiment)}</span>
-                                        )}
-                                    </div>
-                                    <div style={{ color: '#333', marginTop: '5px' }}>{email.subject}</div>
-                                    <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-                                        {email.classification?.category} • 
-                                        {email.summary?.summary?.substring(0, 50)}...
-                                    </div>
-                                    {!email.processedAt && (
-                                        <button 
-                                            onClick={(e) => { e.stopPropagation(); handleProcessEmail(email); }}
-                                            style={{ marginTop: '5px', padding: '3px 8px', fontSize: '11px' }}
-                                        >
-                                            Process with AI
-                                        </button>
+                    emails.length === 0 ? (
+                        <div className="panel text-center">No emails found</div>
+                    ) : (
+                        emails.map((email) => (
+                            <div 
+                                key={email._id}
+                                className={`list-item ${selectedEmail?._id === email._id ? 'selected' : ''} ${
+                                    email.urgency?.level === 'high' ? 'urgency-high' :
+                                    email.urgency?.level === 'medium' ? 'urgency-medium' : 'urgency-low'
+                                }`}
+                                onClick={() => setSelectedEmail(email)}
+                            >
+                                <div className="flex justify-between align-center">
+                                    <span className="flex">
+                                        {getSenderTypeIcon(email.sender?.type)} 
+                                        <strong className="ml-sm">{email.from?.split('<')[0].trim()}</strong>
+                                    </span>
+                                    {email.sentiment && (
+                                        <span>{getSentimentIcon(email.sentiment.sentiment)}</span>
                                     )}
                                 </div>
-                            ))
-                        )}
-                    </div>
+                                <div>{email.subject}</div>
+                                <div className="text-muted">
+                                    {email.classification?.category} • 
+                                    {email.summary?.summary?.substring(0, 50)}...
+                                </div>
+                                {!email.processedAt && (
+                                    <button 
+                                        className="btn mt-sm"
+                                        style={{ padding: '0.375rem 0.75rem', fontSize: '0.75rem' }}
+                                        onClick={(e) => { e.stopPropagation(); handleProcessEmail(email); }}
+                                    >
+                                        Process with AI
+                                    </button>
+                                )}
+                            </div>
+                        ))
+                    )
                 )}
             </div>
 
             {/* Email Detail */}
-            <div style={{ width: '60%', padding: '20px', overflow: 'auto' }}>
+            <div className="content">
                 {selectedEmail ? (
-                    <div>
+                    <>
                         <h2>{selectedEmail.subject}</h2>
-                        <div style={{ marginBottom: '20px', padding: '10px', background: '#f5f5f5', borderRadius: '5px' }}>
-                            <p><strong>From:</strong> {selectedEmail.from}</p>
+                        
+                        <div className="panel mb-md">
+                            <div className="flex gap-sm mb-sm">
+                                <p><strong>From:</strong> {selectedEmail.from}</p>
+                            </div>
                             <p><strong>Date:</strong> {new Date(selectedEmail.date).toLocaleString()}</p>
                             {selectedEmail.classification && (
                                 <p><strong>Category:</strong> {selectedEmail.classification.category} 
@@ -192,38 +193,38 @@ const Inbox = () => {
                         </div>
 
                         {selectedEmail.summary && (
-                            <div style={{ marginBottom: '20px' }}>
+                            <div className="panel mb-md">
                                 <h3>Summary</h3>
                                 <p>{selectedEmail.summary.summary}</p>
                             </div>
                         )}
 
-                        <div style={{ marginBottom: '20px' }}>
+                        <div className="panel mb-md">
                             <h3>Email Body</h3>
-                            <div style={{ whiteSpace: 'pre-wrap', border: '1px solid #ccc', padding: '10px', borderRadius: '5px' }}>
+                            <div className="card p-md" style={{ whiteSpace: 'pre-wrap' }}>
                                 {selectedEmail.body}
                             </div>
                         </div>
 
                         {/* Action Buttons */}
-                        <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-                            <button onClick={() => handleExtractTasks(selectedEmail)}>
+                        <div className="flex gap-sm mb-md">
+                            <button className="btn btn-primary" onClick={() => handleExtractTasks(selectedEmail)}>
                                 Extract Tasks
                             </button>
-                            <button onClick={() => handleSuggestMeetings(selectedEmail)}>
+                            <button className="btn btn-primary" onClick={() => handleSuggestMeetings(selectedEmail)}>
                                 Suggest Meeting Times
                             </button>
-                            <button onClick={() => handleProcessEmail(selectedEmail)}>
+                            <button className="btn btn-primary" onClick={() => handleProcessEmail(selectedEmail)}>
                                 Reprocess with AI
                             </button>
                         </div>
 
                         {/* Extracted Tasks */}
                         {tasks.length > 0 && (
-                            <div style={{ marginBottom: '20px' }}>
+                            <div className="panel mb-md">
                                 <h3>Extracted Tasks</h3>
                                 {tasks.map((task, index) => (
-                                    <div key={index} style={{ padding: '10px', border: '1px solid #ccc', marginBottom: '5px', borderRadius: '5px' }}>
+                                    <div key={index} className="card mb-sm">
                                         <p><strong>Task:</strong> {task.description}</p>
                                         {task.deadline && (
                                             <p><strong>Deadline:</strong> {new Date(task.deadline).toLocaleString()}</p>
@@ -238,20 +239,20 @@ const Inbox = () => {
 
                         {/* Meeting Suggestions */}
                         {meetingSuggestions.length > 0 && (
-                            <div style={{ marginBottom: '20px' }}>
+                            <div className="panel">
                                 <h3>Suggested Meeting Times</h3>
                                 {meetingSuggestions.map((slot, index) => (
-                                    <div key={index} style={{ padding: '10px', border: '1px solid #ccc', marginBottom: '5px', borderRadius: '5px' }}>
+                                    <div key={index} className="card mb-sm">
                                         <p><strong>Start:</strong> {new Date(slot.start).toLocaleString()}</p>
                                         <p><strong>Duration:</strong> {slot.duration} minutes</p>
-                                        <button>Schedule Meeting</button>
+                                        <button className="btn btn-success">Schedule Meeting</button>
                                     </div>
                                 ))}
                             </div>
                         )}
-                    </div>
+                    </>
                 ) : (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                    <div className="flex align-center justify-center panel" style={{ height: '400px' }}>
                         <p>Select an email to view details</p>
                     </div>
                 )}
@@ -261,3 +262,4 @@ const Inbox = () => {
 };
 
 export default Inbox;
+
